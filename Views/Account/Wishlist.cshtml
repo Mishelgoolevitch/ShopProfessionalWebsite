@@ -55,6 +55,10 @@
                                                 <img src="@(item.Product?.MainImageUrl ?? "https://via.placeholder.com/300x300?text=No+Image")"
                                                      class="card-img-top" alt="@item.Product?.Name" style="height: 200px; object-fit: cover;" />
                                             </a>
+                                            <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2"
+                                                    onclick="removeFromWishlist(@item.ProductId)">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
                                         </div>
                                         <div class="card-body">
                                             <p class="text-muted mb-1 small">@item.Product?.Brand?.Name</p>
@@ -77,3 +81,17 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function removeFromWishlist(productId) {
+            if (confirm('Remove from wishlist?')) {
+                $.post('@Url.Action("RemoveFromWishlist", "Account")', { productId: productId }, function (data) {
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+            }
+        }
+    </script>
+}
