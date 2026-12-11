@@ -67,6 +67,11 @@ namespace ShopProfessionalWebsite.Controllers
 
             // 4. Placeholder for Wishlist logic (can be expanded later)
             bool isInWishlist = false;
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                var user = await _userManager.GetUserAsync(User);
+                isInWishlist = user?.WishlistItems.Any(w => w.ProductId == id) ?? false;
+            }
 
             // 5. Build the ViewModel
             var viewModel = new ProductDetailViewModel
@@ -131,6 +136,49 @@ namespace ShopProfessionalWebsite.Controllers
             }
 
             return RedirectToAction(nameof(Details), new { id = productId });
+        }
+
+        public async Task<IActionResult> Compare(int[] ids)
+        {
+            if (ids == null || ids.Length < 2)
+            {
+                TempData["Error"] = "Please select at least 2 products to compare.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var products = new List<Product>();
+
+            foreach (var id in ids.Distinct().Take(4))
+            {
+                var product = await _productService.GetProductByIdAsync(id);
+
+                if (product != null)
+                {
+                    products.Add(product);
+                }
+            }
+
+            if (products.Count < 2)
+            {
+                TempData["Error"] = "Compare requires minimum 2 valid products.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var specificationNames = products
+                .SelectMany(p => p.Specifications)
+                .Select(s => s.Name)
+                .Distinct()
+                .ToList();
+
+            var viewModel = new CompareProductsViewModel
+            {
+                Products = products,
+                SpecificationNames = specificationNames
+            };
+
+            ViewBag.CartItemCount = await _cartService.GetCartItemCountAsync();
+
+            return View(viewModel);
         }
     }
 }

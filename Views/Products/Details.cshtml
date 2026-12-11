@@ -204,7 +204,7 @@
                                     <div class="mb-3">
                                         <label class="form-label">Rating</label>
                                         <div class="star-rating">
-                                            @for (int i = 5; i >= 1; i--)
+                                            @for (int i = 1; i <= 5; i++)
                                             {
                                                 <input type="radio" name="Rating" value="@i" id="star@i" required />
                                                 <label for="star@i"><i class="bi bi-star-fill"></i></label>
